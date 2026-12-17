@@ -1,0 +1,15 @@
+[theme]
+base = "dark"
+primaryColor = "#C9A227"
+backgroundColor = "#100E0C"
+secondaryBackgroundColor = "#1A1611"
+textColor = "#F0E8D9"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+# Without this, the first `streamlit run` blocks on an interactive "Email:"
+# prompt before the app ever appears.
+[server]
+showEmailPrompt = false

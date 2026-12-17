@@ -1,0 +1,34 @@
+{
+  "react": {
+    "file": "react.pdf",
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "author": "Shunyu Yao et al.",
+    "year": "2023",
+    "arxiv_id": "2210.03629",
+    "source_name": "arXiv:2210.03629"
+  },
+  "2b798db6837f": {
+    "file": "2b798db6837f_Effilearner.pdf",
+    "title": "Effilearner",
+    "author": "",
+    "year": "",
+    "arxiv_id": "",
+    "source_name": "Effilearner.pdf"
+  },
+  "c51505df591f": {
+    "file": "c51505df591f_CSGO.pdf",
+    "title": "CSGO",
+    "author": "",
+    "year": "",
+    "arxiv_id": "",
+    "source_name": "CSGO.pdf"
+  },
+  "013dd49aeb6f": {
+    "file": "013dd49aeb6f_QPruner_Probabilistic_Decision_Quantization_for_Structured_Pruning_in.pdf",
+    "title": "QPruner Probabilistic Decision Quantization for Structured Pruning in",
+    "author": "",
+    "year": "",
+    "arxiv_id": "",
+    "source_name": "QPruner Probabilistic Decision Quantization for Structured Pruning in.pdf"
+  }
+}

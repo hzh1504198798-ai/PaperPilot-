@@ -1,0 +1,17 @@
+# Python virtual environment (created by run.bat / python -m venv)
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+data/index/
+data/cache/
+data/paperpilot.sqlite
+data/paperpilot.sqlite-shm
+data/paperpilot.sqlite-wal
+data/papers/*
+!data/papers/meta.json
+!data/papers/react.pdf
+*.tmp
+*.log

@@ -1,0 +1,15 @@
+{"id":"r01","question":"What do reasoning traces help the model do?","doc_ids":["react"],"gold_chunk_ids":["react#c0001"]}
+{"id":"r02","question":"How do actions support the ReAct language model?","doc_ids":["react"],"gold_chunk_ids":["react#c0001"]}
+{"id":"r03","question":"Which QA and fact verification benchmarks are evaluated?","doc_ids":["react"],"gold_chunk_ids":["react#c0013"]}
+{"id":"r04","question":"What absolute success rate improvements are reported for ALFWorld and WebShop?","doc_ids":["react"],"gold_chunk_ids":["react#c0001","react#c0012","react#c0050"]}
+{"id":"r05","question":"What external environment does ReAct use for knowledge-intensive reasoning?","doc_ids":["react"],"gold_chunk_ids":["react#c0021","react#c0022"]}
+{"id":"r06","question":"What actions are supported by the Wikipedia web API?","doc_ids":["react"],"gold_chunk_ids":["react#c0024"]}
+{"id":"r07","question":"Which four task benchmarks appear in the empirical evaluation?","doc_ids":["react"],"gold_chunk_ids":["react#c0013"]}
+{"id":"r08","question":"How are reasoning and acting combined in ReAct?","doc_ids":["react"],"gold_chunk_ids":["react#c0001","react#c0012"]}
+{"id":"r09","question":"What human-facing benefits are attributed to reasoning and acting together?","doc_ids":["react"],"gold_chunk_ids":["react#c0001","react#c0013"]}
+{"id":"r10","question":"How does ReAct compare with chain-of-thought on Fever?","doc_ids":["react"],"gold_chunk_ids":["react#c0034"]}
+{"id":"r11","question":"What false positive rates are reported for ReAct and CoT?","doc_ids":["react"],"gold_chunk_ids":["react#c0035"]}
+{"id":"r12","question":"What share of CoT failure cases are attributed to hallucination?","doc_ids":["react"],"gold_chunk_ids":["react#c0033","react#c0035"]}
+{"id":"r13","question":"How often do search result errors appear among ReAct error cases?","doc_ids":["react"],"gold_chunk_ids":["react#c0032","react#c0037"]}
+{"id":"r14","question":"How many trajectories are used in the described fine-tuning bootstrap?","doc_ids":["react"],"gold_chunk_ids":["react#c0030"]}
+{"id":"r15","question":"How many in-context examples are used for the interactive decision benchmarks?","doc_ids":["react"],"gold_chunk_ids":["react#c0013","react#c0042"]}

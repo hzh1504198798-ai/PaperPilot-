@@ -1,0 +1,1339 @@
+/* ==========================================================================
+   PaperPilot · 论文领航 — UI 样式
+   设计北极星：一间墨纸阅览室 —— 暖墨底、纸色正文、校样金作唯一的动作色，
+   标题与答案用衬线（阅读的声音），控件与标签用无衬线（操作的手感）。
+   规则：本文件只负责视觉；布局（三栏栅格、右栏折叠、高度分配）保持原样。
+   ========================================================================== */
+
+/* ---------- 1. 设计令牌 --------------------------------------------------- */
+:root {
+  /* 墨：暖中性，色相偏 30°，取代原来的冷石墨 */
+  --pp-bg: #100e0c;
+  --pp-elev: #15120f;
+  --pp-surface: #1a1611;
+  --pp-surface-2: #211c16;
+
+  /* 线条：结构线一种值；控件描边略亮一档（规范见 design-note） */
+  --pp-line-soft: #2a241c;
+  --pp-line: #2a241c;
+  --pp-line-strong: #3b3327;
+
+  /* 纸：正文 / 次级 / 辅助 */
+  --pp-text: #f0e8d9;
+  --pp-text-2: #c8bda9;
+  --pp-muted: #a39784;
+
+  /* 校样金：动作、选中、引用标记 */
+  --pp-accent: #c9a227;
+  --pp-accent-hover: #dcb440;
+  --pp-accent-soft: rgba(201, 162, 39, 0.13);
+  --pp-accent-line: rgba(201, 162, 39, 0.42);
+  --pp-focus: rgba(201, 162, 39, 0.3);
+
+  /* 文献标签：索引卡式的低饱和描边，不再用第二种色相 */
+  --pp-tag-bg: #1a1611;
+  --pp-tag-fg: #c8bda9;
+  --pp-tag-line: #3b3327;
+
+  /* 字标：纸白衬线（金色只归动作） */
+  --pp-wordmark: #f0e8d9;
+
+  /* 形态 */
+  --pp-radius-sm: 4px;
+  --pp-radius: 6px;
+  --pp-radius-lg: 8px;
+
+  /* 字号层级 */
+  --pp-fs-display: 27px;
+  --pp-fs-h1: 23px;
+  --pp-fs-h2: 19px;
+  --pp-fs-h3: 21px;
+  --pp-fs-body: 14px;
+  --pp-fs-ui: 13.5px;
+  --pp-fs-meta: 12.5px;
+  --pp-fs-micro: 11.5px;
+
+  --pp-font: "Inter", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --pp-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong",
+    "SimSun", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --pp-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+}
+
+/* ---------- 2. 基础 ------------------------------------------------------- */
+* {
+  letter-spacing: 0 !important;
+}
+
+.stApp {
+  background: var(--pp-bg);
+  font-family: var(--pp-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-testid="stHeader"] {
+  background: transparent;
+  height: 0;
+  pointer-events: none;
+}
+[data-testid="stToolbar"] {
+  pointer-events: none;
+}
+[data-testid="stToolbarActions"],
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"] {
+  display: none;
+}
+/* 右上角的运行状态指示器（跑动小人 + RUNNING）不再显示；
+   进度反馈交给页面内的 st.status 步骤与评测的 spinner */
+[data-testid="stStatusWidget"],
+[data-testid="stStatusWidgetRunningManIcon"],
+[data-testid="stStatusWidgetStatusText"] {
+  display: none !important;
+}
+[data-testid="stExpandSidebarButton"] {
+  pointer-events: auto;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+}
+
+[data-testid="stMainBlockContainer"] {
+  padding: 1rem 1.6rem 1rem;
+  max-width: 1920px;
+}
+
+/* 正文与标题的角色分工：层级差距够大，不再全部挤在 13–20px */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+  font-size: var(--pp-fs-body);
+  line-height: 1.75;
+  color: var(--pp-text);
+}
+[data-testid="stMarkdownContainer"] h1 {
+  font-family: var(--pp-serif);
+  font-size: var(--pp-fs-h1);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--pp-text);
+}
+[data-testid="stMarkdownContainer"] h2 {
+  font-family: var(--pp-serif);
+  font-size: var(--pp-fs-h2);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--pp-text);
+}
+[data-testid="stMarkdownContainer"] h3 {
+  font-family: var(--pp-serif);
+  font-size: var(--pp-fs-h3);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--pp-text);
+}
+h1 {
+  font-family: var(--pp-serif) !important;
+  font-size: var(--pp-fs-h1) !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+h2 {
+  font-family: var(--pp-serif) !important;
+  font-size: var(--pp-fs-h2) !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+}
+h3 {
+  font-family: var(--pp-serif) !important;
+  font-size: var(--pp-fs-h3) !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}
+
+/* 栏目标题（st.subheader → h3）：给标题与下方内容留固定节律 */
+[data-testid="stHeading"] {
+  margin: 0;
+}
+[data-testid="stHeadingWithActionElements"] {
+  margin-bottom: 2px;
+}
+[data-testid="stHeading"] h3,
+.st-key-main_panel [data-testid="stHeading"] h3 {
+  margin: 0 0 4px;
+}
+
+/* 辅助信息：说明、时间、来源 */
+[data-testid="stCaptionContainer"] p {
+  font-size: var(--pp-fs-meta) !important;
+  line-height: 1.6 !important;
+  color: var(--pp-muted) !important;
+  margin: 0;
+}
+/* Streamlit 默认给 caption 叠了 60% 透明度，会把辅助色压到 2.7:1 */
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p,
+[data-testid="stCaptionContainer"] span {
+  opacity: 1 !important;
+}
+[data-testid="stCaptionContainer"] {
+  margin-bottom: 2px;
+}
+
+/* 控件标签：退到正文之后 */
+[data-testid="stWidgetLabel"] p {
+  font-size: var(--pp-fs-meta) !important;
+  line-height: 1.5 !important;
+  color: var(--pp-muted) !important;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+strong,
+b {
+  font-weight: 600;
+  color: var(--pp-text);
+}
+[data-testid="stMarkdownContainer"] code {
+  font-family: var(--pp-font-mono);
+  font-size: 12.5px;
+  background: var(--pp-surface-2);
+  border: 1px solid var(--pp-line);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+[data-testid="stMarkdownContainer"] hr {
+  border: 0;
+  border-top: 1px solid var(--pp-line);
+  margin: 18px 0;
+}
+
+/* 键盘焦点：统一用动作色描边，不只靠悬停 */
+:where(button, [role="tab"], input, textarea, [data-tag]):focus-visible {
+  outline: 2px solid var(--pp-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* 滚动条：细、低对比，不与内容抢注意力 */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--pp-line);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--pp-line-strong);
+  background-clip: content-box;
+}
+
+/* ---------- 3. 侧栏 ------------------------------------------------------- */
+[data-testid="stSidebar"] {
+  background: var(--pp-elev);
+  border-right: 1px solid var(--pp-line-soft);
+}
+[data-testid="stSidebarContent"] {
+  height: 100dvh;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+}
+[data-testid="stSidebarHeader"] {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  padding: 0;
+  height: 32px;
+  min-height: 0;
+  z-index: 2;
+}
+[data-testid="stSidebarCollapseButton"] {
+  visibility: visible !important;
+}
+[data-testid="stSidebarUserContent"] {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+[data-testid="stSidebarUserContent"] > div,
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] {
+  height: 100%;
+  min-height: 0;
+}
+
+.st-key-sidebar_header,
+.st-key-sidebar_footer {
+  flex-shrink: 0;
+}
+.st-key-sidebar_header {
+  gap: 10px;
+}
+[data-testid="stLayoutWrapper"]:has(> .st-key-sidebar_header),
+[data-testid="stLayoutWrapper"]:has(> .st-key-sidebar_footer) {
+  flex: 0 0 auto;
+}
+
+.brand {
+  color: var(--pp-wordmark);
+  font-family: var(--pp-serif);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0 40px 0 0;
+}
+/* 字标后的中文副标：等宽小字，降为辅助色 */
+.brand span {
+  margin-left: 8px;
+  font-family: var(--pp-font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--pp-muted);
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+/* 侧栏分组标签 */
+.st-key-sidebar_header [data-testid="stCaptionContainer"] p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+  font-size: var(--pp-fs-micro) !important;
+  text-transform: none;
+  color: var(--pp-muted) !important;
+}
+.st-key-sidebar_header input,
+.st-key-sidebar_header p,
+.st-key-sidebar_footer p {
+  font-size: var(--pp-fs-ui) !important;
+}
+.st-key-sidebar_footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--pp-line-soft);
+  margin-top: 8px;
+}
+
+/* 会话列表 */
+[data-testid="stSidebarUserContent"]
+  [data-testid="stLayoutWrapper"]:has(.st-key-conversation_history) {
+  flex: 1 1 0 !important;
+  min-height: 0;
+  height: auto !important;
+}
+[data-testid="stSidebarUserContent"]
+  [data-testid="stVerticalBlock"]:has(.st-key-conversation_history) {
+  min-height: 0;
+}
+.st-key-conversation_history {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+[data-testid="stSidebar"] [data-testid="stButton"] button {
+  text-align: left;
+  justify-content: flex-start;
+}
+[data-testid="stSidebar"]
+  [data-testid="stButton"]
+  button
+  [data-testid="stMarkdownContainer"] {
+  text-align: left;
+  width: 100%;
+}
+
+/* 会话条目：索引卡语法 —— 衬线标题、细线分隔，当前会话用浅金底 + 左侧金轨 */
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button,
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button div {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  display: flex !important;
+  /* 标题限一行，长标题用省略号；完整标题由按钮自带的悬停提示给出 */
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button {
+  min-height: 30px;
+  height: auto !important;
+  padding: 7px 9px 1px 9px !important;
+  font-family: var(--pp-serif) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  color: var(--pp-text-2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* 标题本身也要能出省略号，否则会被容器硬切 */
+[data-testid="stSidebar"] div[class*="st-key-conversation_"]
+  button [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button p {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button:hover {
+  background: var(--pp-surface) !important;
+  color: var(--pp-text) !important;
+}
+[data-testid="stSidebar"]
+  div[class*="st-key-conversation_"]
+  button[kind="primary"] {
+  background: var(--pp-accent-soft) !important;
+  border-color: transparent !important;
+  border-bottom-color: var(--pp-line) !important;
+  border-radius: 0 !important;
+  box-shadow: inset 2px 0 0 var(--pp-accent) !important;
+  color: var(--pp-text) !important;
+  font-weight: 600 !important;
+}
+[data-testid="stSidebar"] div[class*="st-key-conversation_"] button[kind="primary"]:hover {
+  background: rgba(201, 162, 39, 0.19) !important;
+}
+
+/* 会话下的文献标签：等宽大写小标签（索引卡上的索书号）；
+   分隔线放在标签下方，标题与标签才会读成同一条记录 */
+.paper-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  /* 往上收一点，让"问题 + 标签"读成一条记录 */
+  margin: -6px 0 -4px;
+  padding: 0 0 7px 9px;
+  border-bottom: 1px solid var(--pp-line);
+}
+.paper-tag {
+  background: var(--pp-tag-bg);
+  color: var(--pp-tag-fg);
+  border: 1px solid var(--pp-tag-line);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-family: var(--pp-font-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  /* 长文献名限一行出省略号，不撑破侧栏 */
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 4. 主区：标签页、表单、按钮、输入 ----------------------------- */
+/* 标签条：衬线目录语法，通栏一条细线，选中项用 2px 校样金压在线上 */
+[data-testid="stTabs"] [role="tablist"] {
+  gap: 26px !important;
+  padding: 0 0 0 2px !important;
+  border-bottom: 1px solid var(--pp-line) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+[data-testid="stTabs"] [role="tablist"] [data-testid="stTab"] {
+  height: 52px;
+  padding: 0 0 1px !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  font-family: var(--pp-serif) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--pp-text-2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+[data-testid="stTabs"] [role="tablist"] [data-testid="stTab"]:hover {
+  color: var(--pp-text) !important;
+}
+/* 当前页只靠 2px 校样金 + 纸白字，金色不再兼任"选中"以外的含义 */
+[data-testid="stTabs"] [role="tablist"] [data-testid="stTab"][aria-selected="true"] {
+  color: var(--pp-text) !important;
+  border-bottom-color: var(--pp-accent) !important;
+  font-weight: 600 !important;
+}
+[data-testid="stTabs"] [role="tablist"] [data-testid="stTab"]:focus-visible {
+  outline-offset: -2px !important;
+}
+[data-testid="stTabPanel"] {
+  padding-top: 16px;
+}
+
+.stApp:has([data-testid="stSidebar"][aria-expanded="false"])
+  .st-key-active_page
+  [role="tablist"] {
+  padding-left: 36px !important;
+}
+
+/* 表单：只留内容，不留卡壳 */
+[data-testid="stForm"] {
+  border: 0;
+  padding: 0;
+  gap: 10px;
+}
+[data-testid="stForm"] [data-testid="stSelectbox"],
+[data-testid="stForm"] [data-testid="stTextInput"] {
+  max-width: 460px;
+}
+/* 主区里的选择框不必占满整栏：一个文献名撑满 720px 会压过主操作 */
+.st-key-main_panel [data-testid="stSelectbox"],
+.st-key-main_panel [data-testid="stTextInput"] {
+  max-width: 460px;
+}
+
+/* 按钮：一套语法 —— 次要=描边、主要=动作色、第三级=纯文字 */
+[data-testid="stButton"] button,
+[data-testid="stFormSubmitButton"] button,
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"],
+[data-testid="stBaseButton-tertiary"],
+[data-testid="stDownloadButton"] button {
+  font-family: var(--pp-font);
+  font-size: var(--pp-fs-ui) !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  border-radius: var(--pp-radius) !important;
+  min-height: 36px;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.06s ease;
+}
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-tertiary"] {
+  background: transparent !important;
+  border: 1px solid var(--pp-line-strong) !important;
+  color: var(--pp-text-2) !important;
+}
+[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stBaseButton-tertiary"]:hover {
+  background: var(--pp-surface) !important;
+  border-color: var(--pp-accent-line) !important;
+  color: var(--pp-text) !important;
+}
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--pp-accent) !important;
+  border: 1px solid var(--pp-accent) !important;
+  color: #14110c !important;
+  font-weight: 600 !important;
+}
+/* 校样金上的近黑文字约 8:1；白字会掉到 2.3:1 */
+[data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] * {
+  color: #14110c !important;
+}
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  background: var(--pp-accent-hover) !important;
+  border-color: var(--pp-accent-hover) !important;
+}
+[data-testid="stBaseButton-primary"]:active,
+[data-testid="stBaseButton-secondary"]:active,
+[data-testid="stBaseButton-tertiary"]:active,
+[data-testid="stBaseButton-primaryFormSubmit"]:active {
+  transform: translateY(1px);
+}
+/* 禁用态：描边 + 辅助色，不用暗金实底（暗金上的深字只有 2.2:1） */
+[data-testid="stButton"] button:disabled,
+[data-testid="stBaseButton-primary"]:disabled,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled {
+  opacity: 1 !important;
+  cursor: not-allowed;
+  transform: none;
+}
+[data-testid="stBaseButton-primary"]:disabled,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled {
+  background: transparent !important;
+  border: 1px solid var(--pp-line-strong) !important;
+  color: var(--pp-muted) !important;
+}
+[data-testid="stBaseButton-primary"]:disabled *,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled * {
+  color: var(--pp-muted) !important;
+}
+/* 勾选态的勾用近黑，别用纸白（纸白在金色上只有 2.4:1） */
+[data-testid="stCheckbox"] [aria-checked="true"] svg,
+[data-testid="stCheckbox"] input:checked ~ div svg {
+  color: #100e0c !important;
+  fill: #100e0c !important;
+}
+[data-testid="stBaseButton-headerNoPadding"] {
+  border-radius: var(--pp-radius-sm) !important;
+}
+
+/* 文本 / 数字 / 选择：统一描边、底色、焦点环 */
+[data-testid="stTextInputRootElement"] {
+  background: var(--pp-elev) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+  min-height: 38px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-testid="stTextInputRootElement"]:focus-within {
+  border-color: var(--pp-accent-line) !important;
+  box-shadow: 0 0 0 3px var(--pp-focus) !important;
+}
+[data-testid="stTextInputField"] {
+  font-size: var(--pp-fs-body) !important;
+  color: var(--pp-text) !important;
+  padding: 7px 11px !important;
+}
+[data-testid="stTextInputField"]::placeholder,
+[data-testid="stChatInputTextArea"]::placeholder {
+  color: var(--pp-muted) !important;
+  font-size: var(--pp-fs-ui);
+}
+
+/* 侧栏搜索与右栏选文：改成纸面上的下划线字段，不再是一个方框 */
+.st-key-sidebar_header [data-testid="stTextInputRootElement"],
+.st-key-source_panel [data-testid="stSelectbox"] .react-aria-ComboBox > div[role="group"],
+.st-key-source_panel [data-testid="stSelectbox"] [data-rac][role="group"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--pp-line-strong) !important;
+  border-radius: 0 !important;
+  min-height: 34px;
+  box-shadow: none !important;
+}
+.st-key-sidebar_header [data-testid="stTextInputRootElement"]:focus-within,
+.st-key-source_panel [data-testid="stSelectbox"] .react-aria-ComboBox > div[role="group"]:focus-within {
+  border-bottom-color: var(--pp-accent) !important;
+  box-shadow: 0 4px 0 -2px var(--pp-accent-line) !important;
+}
+/* 右栏选文的文字给箭头让出位置，避免长标题被箭头压住 */
+.st-key-source_panel [data-testid="stSelectbox"] input[role="combobox"] {
+  padding-right: 26px !important;
+  font-family: var(--pp-font) !important;
+  font-size: 13px !important;
+  color: var(--pp-text-2) !important;
+}
+
+[data-testid="stNumberInputContainer"] {
+  background: var(--pp-elev) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius-sm) !important;
+}
+[data-testid="stNumberInputContainer"]:focus-within {
+  border-color: var(--pp-accent-line) !important;
+  box-shadow: 0 0 0 3px var(--pp-focus) !important;
+}
+[data-testid="stNumberInputField"] {
+  font-size: 13px !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--pp-text) !important;
+}
+
+/* 下拉（react-aria）：与输入框同一套描边和焦点 */
+[data-testid="stSelectbox"] .react-aria-ComboBox > div[role="group"],
+[data-testid="stSelectbox"] [data-rac][role="group"] {
+  background: var(--pp-elev) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+  min-height: 38px;
+  padding: 0 2px 0 2px;
+}
+[data-testid="stSelectbox"] .react-aria-ComboBox > div[role="group"]:focus-within {
+  border-color: var(--pp-accent-line) !important;
+  box-shadow: 0 0 0 3px var(--pp-focus) !important;
+}
+[data-testid="stSelectbox"] input[role="combobox"] {
+  font-size: var(--pp-fs-body) !important;
+  color: var(--pp-text) !important;
+  padding: 7px 9px !important;
+}
+
+/* 多选：选中项从实心蓝块降为浅蓝标签，把饱和度留给主操作 */
+[data-testid="stMultiSelect"] [data-rac][role="group"] {
+  background: var(--pp-elev) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+  min-height: 38px;
+  padding: 3px 6px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-testid="stMultiSelect"] [data-rac][role="group"]:focus-within {
+  border-color: var(--pp-accent-line) !important;
+  box-shadow: 0 0 0 3px var(--pp-focus) !important;
+}
+[data-testid="stMultiSelectTagsContainer"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  align-content: center;
+  gap: 4px !important;
+  padding: 2px 0 2px 2px !important;
+  min-height: 0 !important;
+}
+[data-testid="stMultiSelect"] span[role="group"][aria-label="Selected values"] {
+  display: contents;
+}
+[data-testid="stMultiSelect"] span[data-tag] {
+  background: transparent !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: 3px !important;
+  color: var(--pp-text-2) !important;
+  font-family: var(--pp-font) !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  min-height: 24px;
+  padding: 1px 6px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+[data-testid="stMultiSelect"] span[data-tag] span[title] {
+  color: var(--pp-text-2) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-testid="stMultiSelect"] span[data-tag] svg {
+  color: var(--pp-muted) !important;
+  opacity: 0.9;
+}
+[data-testid="stMultiSelect"] span[data-tag]:hover {
+  border-color: var(--pp-line-strong) !important;
+  color: var(--pp-text) !important;
+}
+[data-testid="stMultiSelect"] span[data-tag]:hover span[title] {
+  color: var(--pp-text) !important;
+}
+/* 清空全部：中性灰实心圆换成描边小按钮 */
+[data-testid="stMultiSelect"] button[aria-label="Clear all"] {
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--pp-muted) !important;
+}
+[data-testid="stMultiSelect"] button[aria-label="Clear all"]:hover {
+  border-color: var(--pp-line-strong) !important;
+  color: var(--pp-text) !important;
+  background: var(--pp-surface) !important;
+}
+[data-testid="stMultiSelect"] input[role="combobox"] {
+  /* 输入位与最后一个标签同排，避免窄屏下多出一整行空白 */
+  flex: 1 1 56px !important;
+  width: auto !important;
+  min-width: 56px;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  font-size: var(--pp-fs-meta) !important;
+  color: var(--pp-text) !important;
+}
+
+/* 复选框 / 滑块等沿用动作色即可，不另造一套 */
+[data-testid="stCheckbox"] p,
+[data-testid="stFileUploader"] p,
+[data-testid="stFileUploader"] small {
+  font-size: var(--pp-fs-ui) !important;
+  color: var(--pp-text-2) !important;
+}
+
+/* 展开面板：脚注式细线行，不再是卡片套卡片 */
+[data-testid="stExpander"] details {
+  border: 0 !important;
+  border-bottom: 1px solid var(--pp-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: hidden;
+}
+[data-testid="stExpander"] summary {
+  font-family: var(--pp-font-mono) !important;
+  font-size: var(--pp-fs-micro) !important;
+  letter-spacing: 0.03em;
+  color: var(--pp-muted) !important;
+  padding: 8px 0 !important;
+  min-height: 34px;
+}
+[data-testid="stExpander"] summary:hover {
+  background: transparent !important;
+  color: var(--pp-text-2) !important;
+}
+[data-testid="stExpander"] details[open] summary {
+  border-bottom: 1px solid var(--pp-line-soft) !important;
+  color: var(--pp-text-2) !important;
+}
+[data-testid="stExpander"] details > div {
+  padding: 4px 0 8px !important;
+  background: transparent !important;
+}
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] p {
+  font-family: var(--pp-serif);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--pp-text-2);
+}
+
+/* 提示条：换成暖墨底 + 金色左轨，不再用 Streamlit 自带的亮蓝 */
+[data-testid="stAlert"],
+[data-testid="stAlertContainer"],
+[data-testid="stAlert"] > div,
+[data-testid="stAlertContainer"] > div {
+  background: var(--pp-surface) !important;
+  background-color: var(--pp-surface) !important;
+  border: 0 !important;
+  border-radius: var(--pp-radius) !important;
+  color: var(--pp-text-2) !important;
+  box-shadow: none !important;
+}
+[data-testid="stAlertContainer"] {
+  border-left: 2px solid var(--pp-accent-line) !important;
+  font-size: var(--pp-fs-ui) !important;
+  padding: 10px 12px !important;
+  align-items: flex-start;
+}
+[data-testid="stAlertContainer"] p,
+[data-testid="stAlertContainer"] [data-testid="stMarkdownContainer"] p {
+  font-size: var(--pp-fs-ui) !important;
+  line-height: 1.65 !important;
+  color: var(--pp-text-2) !important;
+}
+[data-testid="stAlertContainer"] svg,
+[data-testid^="stAlertContent"] svg {
+  color: var(--pp-accent) !important;
+}
+
+/* 表格（评测结果） */
+[data-testid="stDataFrame"] {
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+  overflow: hidden;
+}
+
+/* ---------- 5. 问答区 ----------------------------------------------------- */
+[data-testid="stChatMessage"] {
+  background: transparent;
+  padding: 16px 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--pp-line-soft);
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--pp-accent-line);
+  border-radius: 0;
+  padding: 2px 0 2px 12px;
+  margin: 4px 0;
+}
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p {
+  font-family: var(--pp-serif);
+  font-size: var(--pp-fs-body);
+  line-height: 1.95;
+}
+.st-key-chat_history [data-testid="stMarkdownContainer"],
+.st-key-chat_history
+  [data-testid="stMarkdownContainer"]
+  :is(p, li, h1, h2, h3, h4, h5, h6, table, blockquote) {
+  font-family: var(--pp-serif);
+  font-size: var(--pp-fs-body) !important;
+  line-height: 1.95 !important;
+}
+.st-key-chat_history [data-testid="stMarkdownContainer"] code {
+  font-family: var(--pp-font-mono);
+}
+/* 用户提问用衬线但高一档、更亮：与答案区分 */
+.st-key-chat_history [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"])
+  [data-testid="stMarkdownContainer"] p {
+  font-size: 15.5px !important;
+  line-height: 1.7 !important;
+  color: var(--pp-text) !important;
+}
+.st-key-chat_history [data-testid="stCaptionContainer"] p {
+  font-size: var(--pp-fs-meta) !important;
+  font-family: var(--pp-font-mono) !important;
+  letter-spacing: 0.04em;
+}
+
+/* 空状态 */
+.welcome {
+  padding: 55px 0 25px;
+  text-align: center;
+}
+.welcome h2 {
+  font-family: var(--pp-serif) !important;
+  font-size: var(--pp-fs-display) !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+  color: var(--pp-text);
+  margin: 0 0 10px;
+}
+.welcome p {
+  color: var(--pp-muted);
+  font-family: var(--pp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 提问框：一条稿纸横线 + 圆形金色发送键，不再是圆角气泡 */
+[data-testid="stChatInput"] {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--pp-line-strong) !important;
+  background: transparent !important;
+  transition: border-color 0.15s ease;
+}
+[data-testid="stChatInput"]:focus-within {
+  border-top-color: var(--pp-accent-line) !important;
+  box-shadow: none !important;
+}
+[data-testid="stChatInputTextArea"] {
+  font-family: var(--pp-serif) !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: var(--pp-text) !important;
+  font-style: normal;
+}
+[data-testid="stChatInputSubmitButton"] {
+  border-radius: 50% !important;
+  background: var(--pp-accent) !important;
+  color: #14110c !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+}
+[data-testid="stChatInputSubmitButton"] * {
+  color: #14110c !important;
+}
+[data-testid="stChatInputSubmitButton"]:hover {
+  background: var(--pp-accent-hover) !important;
+}
+/* 侧栏主操作：描边而非实心金 —— 金色实心只留给各 tab 的主按钮与发送键 */
+.st-key-sidebar_header [data-testid="stBaseButton-secondary"] {
+  background: transparent !important;
+  border: 1px solid var(--pp-accent) !important;
+  color: var(--pp-accent) !important;
+  font-weight: 600 !important;
+}
+.st-key-sidebar_header [data-testid="stBaseButton-secondary"] * {
+  color: var(--pp-accent) !important;
+}
+.st-key-sidebar_header [data-testid="stBaseButton-secondary"]:hover {
+  background: var(--pp-accent-soft) !important;
+  border-color: var(--pp-accent-hover) !important;
+  color: var(--pp-accent-hover) !important;
+}
+.st-key-sidebar_header [data-testid="stBaseButton-secondary"]:hover * {
+  color: var(--pp-accent-hover) !important;
+}
+
+/* ---------- 6. 右栏：原文核对 --------------------------------------------- */
+.st-key-source_panel {
+  padding-left: 8px;
+}
+.st-key-source_panel > * {
+  flex-shrink: 0;
+}
+.st-key-source_body > * {
+  flex-shrink: 0;
+}
+.st-key-source_heading {
+  position: relative;
+  padding-right: 40px;
+}
+.st-key-source_heading h3 {
+  margin: 0;
+  padding: 0;
+}
+.st-key-source_collapse {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 32px;
+}
+.st-key-source_collapse button,
+.st-key-source_expand_host button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  color: var(--pp-muted);
+  border-radius: var(--pp-radius-sm);
+}
+.st-key-source_collapse button:hover,
+.st-key-source_expand_host button:hover {
+  background: var(--pp-surface);
+  color: var(--pp-text);
+}
+.st-key-source_expand_host {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  width: auto;
+  height: 0;
+}
+
+/* 论文页：暖墨桌面上的一张纸，取景框代替直接爆亮 */
+[data-testid="stImage"] {
+  padding: 8px !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+  background: var(--pp-elev) !important;
+}
+[data-testid="stImage"] img {
+  display: block;
+  border-radius: 2px;
+  background: #f7f2e7;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+[data-testid="stImageCaption"] {
+  font-family: var(--pp-font-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.05em;
+  line-height: 1.6 !important;
+  color: var(--pp-muted) !important;
+  text-align: center;
+  padding: 6px 4px 0 !important;
+}
+/* 全屏放大入口默认只在 hover 出现，改成常显，核验才有可见的放大路径 */
+[data-testid="stFullScreenFrame"] [data-testid="stElementToolbar"] {
+  opacity: 1 !important;
+}
+[data-testid="stFullScreenFrame"] [data-testid="stElementToolbar"] button {
+  background: var(--pp-surface) !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius-sm) !important;
+  color: var(--pp-text-2) !important;
+}
+[data-testid="stFullScreenFrame"]
+  [data-testid="stElementToolbar"]
+  button:hover {
+  border-color: var(--pp-accent) !important;
+  color: var(--pp-accent) !important;
+}
+
+/* 翻页：紧凑、数字等宽、与页面图同宽 */
+.st-key-source_pagination {
+  max-width: 200px;
+  margin: 0 auto;
+  padding: 10px 0 2px;
+}
+.st-key-source_pagination [data-testid="stNumberInput"] button {
+  display: none;
+}
+.st-key-source_pagination [data-testid="stNumberInputContainer"] {
+  border-radius: var(--pp-radius-sm) !important;
+  justify-content: center;
+}
+.st-key-source_pagination [data-testid="stNumberInputField"] {
+  text-align: center;
+  width: 100%;
+  padding: 4px 0 !important;
+}
+.st-key-source_pagination input {
+  text-align: center;
+}
+.st-key-source_pagination [data-testid="stHorizontalBlock"] {
+  flex-direction: row !important;
+  gap: 8px !important;
+}
+.st-key-source_pagination [data-testid="stColumn"] {
+  min-width: 0 !important;
+}
+.st-key-source_pagination [data-testid="stButton"] button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 !important;
+  border-radius: var(--pp-radius-sm) !important;
+}
+.st-key-source_pagination [data-testid="stNumberInput"] {
+  max-width: 62px;
+  margin: 0 auto;
+}
+
+/* ---------- 7. 弹窗 ------------------------------------------------------- */
+/* Streamlit 默认遮罩是亮色 rgba(185,171,157,.25)，会把背景提亮；
+   这里改成加深遮罩 + 抬起弹窗面板，层级才站得住 */
+[data-testid="stDialog"] {
+  align-items: center !important;
+  padding: 16px !important;
+  background: rgba(16, 14, 12, 0.72) !important;
+}
+[data-testid="stDialog"] > div {
+  width: min(960px, 100%) !important;
+  margin: 0 !important;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--pp-surface) !important;
+  border-radius: var(--pp-radius-lg) !important;
+  border: 1px solid var(--pp-line) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+}
+[data-testid="stDialog"] [role="dialog"] {
+  width: 100%;
+}
+[data-testid="stDialog"] h2 {
+  font-family: var(--pp-serif) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+/* 上传行：描边而不是比弹窗更亮的实底 */
+[data-testid="stDialog"] [data-testid="stFileUploaderDropzone"] {
+  background: transparent !important;
+  border: 1px solid var(--pp-line) !important;
+  border-radius: var(--pp-radius) !important;
+}
+
+/* ---------- 8. 右栏分隔与折叠（布局，保持原样） --------------------------- */
+.source-divider {
+  display: none;
+}
+.st-key-source_splitter {
+  height: 0;
+  min-height: 0;
+  margin: 0;
+}
+/* 收起时右栏整列移出栅格，与左栏折叠行为一致 */
+.resizable-workspace:has(.source-collapsed-marker)
+  > [data-testid="stColumn"]:has(.st-key-source_panel) {
+  display: none !important;
+}
+
+@media (min-width: 851px) {
+  .resizable-workspace {
+    display: grid !important;
+    grid-template-columns: minmax(0, var(--main-width, 68fr)) minmax(
+        0,
+        var(--source-width, 32fr)
+      );
+    gap: 24px !important;
+    position: relative;
+    align-items: start;
+  }
+  .resizable-workspace > [data-testid="stColumn"] {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .resizable-workspace:has(.source-collapsed-marker) {
+    grid-template-columns: minmax(0, 1fr) 0;
+    gap: 0 !important;
+  }
+  .resizable-workspace:has(.source-collapsed-marker) > .source-divider {
+    display: none;
+  }
+  .source-divider {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    transform: translateX(-50%);
+    z-index: 10;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .source-divider::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    width: 1px;
+    background: var(--pp-line);
+  }
+  .source-divider:hover::before,
+  .source-divider:focus-visible::before,
+  .source-resizing .source-divider::before {
+    /* 只改粗细、不改颜色：与项目既有的分隔线行为保持一致 */
+    width: 3px;
+    left: 5px;
+  }
+  [data-testid="stMain"] {
+    overflow: hidden;
+  }
+  [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {
+    gap: 0;
+  }
+  [data-testid="stLayoutWrapper"]:has(> .resizable-workspace) {
+    height: calc(100dvh - 2rem);
+    flex: 0 0 auto;
+  }
+  .resizable-workspace {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .resizable-workspace > [data-testid="stColumn"] {
+    height: 100%;
+    overflow: hidden;
+  }
+  .resizable-workspace
+    > [data-testid="stColumn"]
+    > [data-testid="stVerticalBlock"] {
+    height: 100%;
+    min-height: 0;
+  }
+  .st-key-main_panel,
+  .st-key-active_page {
+    height: 100%;
+    min-height: 0;
+  }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-main_panel),
+  [data-testid="stLayoutWrapper"]:has(> .st-key-source_panel),
+  [data-testid="stLayoutWrapper"]:has(> .st-key-qa_view) {
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 0;
+  }
+  .st-key-active_page {
+    display: flex;
+    flex-direction: column;
+  }
+  .st-key-active_page > div {
+    height: 100%;
+    min-height: 0;
+  }
+  .st-key-active_page [role="tablist"] {
+    flex-shrink: 0;
+  }
+  .st-key-active_page [data-testid="stTabPanel"] {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .st-key-active_page [data-testid="stTabPanel"]:has(.st-key-qa_view) {
+    overflow: hidden;
+  }
+  [data-testid="stTabPanel"]:has(.st-key-qa_view) > [data-testid="stVerticalBlock"] {
+    height: 100%;
+    min-height: 0;
+  }
+  .st-key-qa_view {
+    height: 100%;
+    min-height: 0;
+  }
+  .st-key-qa_view > * {
+    flex-shrink: 0;
+  }
+  .st-key-chat_history {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overscroll-behavior: contain;
+  }
+  .st-key-source_panel {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+[data-testid="stLayoutWrapper"]:has(> .st-key-chat_history) {
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+body.source-resizing,
+body.source-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ---------- 9. 窄屏 ------------------------------------------------------- */
+@media (max-width: 850px) {
+  [data-testid="stLayoutWrapper"]:has(> .st-key-qa_view) {
+    height: calc(100dvh - 5.5rem);
+    min-height: 400px;
+    flex: 0 0 auto;
+  }
+  .st-key-qa_view {
+    height: 100%;
+    min-height: 0;
+  }
+  .st-key-qa_view > * {
+    flex-shrink: 0;
+  }
+  .st-key-chat_history {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  [data-testid="stMainBlockContainer"] {
+    padding: 0.9rem 0.9rem 1rem;
+  }
+  [data-testid="stHorizontalBlock"]:has(.st-key-source_panel) {
+    flex-direction: column;
+  }
+  [data-testid="stHorizontalBlock"]:has(.st-key-source_panel)
+    > [data-testid="stColumn"] {
+    width: 100% !important;
+    flex: auto !important;
+  }
+  .st-key-source_panel {
+    border-left: 0;
+    border-top: 1px solid var(--pp-line);
+    padding: 16px 0 0;
+  }
+  .welcome {
+    padding: 25px 0 15px;
+  }
+
+  /* 五个 tab 在 390px 下不再挤压，改为横向滚动 */
+  [data-testid="stTabs"] [role="tablist"] {
+    gap: 16px !important;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  [data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {
+    display: none;
+  }
+  [data-testid="stTabs"] [role="tablist"] [data-testid="stTab"] {
+    font-size: 13px !important;
+    height: 38px;
+    flex: 0 0 auto;
+  }
+  .stApp:has([data-testid="stSidebar"][aria-expanded="false"])
+    .st-key-active_page
+    [role="tablist"] {
+    padding-left: 30px !important;
+  }
+
+  /* 多选在窄屏下不再让「清空/箭头」掉到第二行 */
+  [data-testid="stMultiSelect"] [data-rac][role="group"] {
+    padding: 4px 6px !important;
+  }
+  [data-testid="stMultiSelect"] span[data-tag] {
+    max-width: calc(100vw - 120px);
+  }
+  [data-testid="stForm"] [data-testid="stSelectbox"],
+  [data-testid="stForm"] [data-testid="stTextInput"] {
+    max-width: 100%;
+  }
+  [data-testid="stButton"] button,
+  [data-testid="stFormSubmitButton"] button {
+    font-size: 14px !important;
+  }
+  [data-testid="stChatInputTextArea"] {
+    font-size: 14px !important;
+  }
+}
