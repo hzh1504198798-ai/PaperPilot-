@@ -1,5 +1,7 @@
 # PaperPilot · 智能论文阅读助手
 
+[功能](#功能) · [快速开始](#快速开始) · [实测数据](#实测数据) · [已知边界](#已知边界)
+
 > 一个可溯源的 RAG 论文阅读工作台：中文提问英文论文，答案中的每句结论都能定位回 PDF 的页码，并在原文上框选出来。
 
 `Python 3.11` · `Streamlit 1.65` · `LangGraph` · `PyMuPDF` · `Qwen Embedding` · `BM25` · `SQLite`
